@@ -1,0 +1,156 @@
+/* Project page styles. Layout and components come from Bulma (bulma.min.css). */
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+/* ---------- Header ---------- */
+
+.publication-title {
+  font-family: 'Google Sans', sans-serif;
+  line-height: 1.15;
+}
+
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+.venue-note {
+  margin-top: 0.6rem;
+  font-size: 1.05rem !important;
+  color: #4a4a4a;
+}
+
+/* Link buttons under the header */
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.publication-links .button,
+.publication-links .button * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.publication-links .button:focus,
+.publication-links .button:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* A button without a link yet ("coming soon") keeps the light label of the others. */
+.publication-links .button[aria-disabled="true"] {
+  color: #fff;
+  cursor: default;
+}
+
+/* ---------- Abstract / teaser section ---------- */
+
+.teaser {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.teaser .hero-body {
+  padding-top: 0;
+  padding-bottom: 3rem;
+}
+
+/* ---------- Figures ---------- */
+
+.figure-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.fig-caption {
+  max-width: 85%;
+  margin: 1rem auto 2rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e2e2e2;
+  color: #6c757d;
+  font-size: 90%;
+  font-style: italic;
+  line-height: 1.55;
+  text-align: justify;
+}
+
+/* ---------- Results tables (paper-style horizontal rules) ---------- */
+
+.table-scroll {
+  width: 100%;
+  margin-top: 0.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 2px solid #2f2f2f;
+  background: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.res-table th,
+.res-table td {
+  padding: 0.4rem 0.55rem;
+  border: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.res-table .has-text-left {
+  text-align: left;
+}
+
+.res-table thead th {
+  border-bottom: 1px solid #d0d0d0;
+  color: #2f2f2f;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 600;
+}
+
+.res-table thead tr:first-child th {
+  border-top: 2px solid #2f2f2f;
+}
+
+.res-table thead tr:last-child th {
+  border-bottom: 1.5px solid #2f2f2f;
+}
+
+/* Our models: shaded rows. Reference (image-independent constant): gray text. */
+.res-table tbody tr.row-ours {
+  background: #f0f0f0;
+}
+
+.res-table tbody tr.row-ref,
+.res-table tbody tr.row-ref td {
+  color: #909090;
+}
+
+/* ---------- Small screens ---------- */
+
+@media screen and (max-width: 768px) {
+  .res-table {
+    font-size: 0.72rem;
+  }
+
+  .fig-caption {
+    max-width: 100%;
+  }
+}
