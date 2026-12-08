@@ -101,15 +101,18 @@
         </div>
         <div class="item">
           <img src="static/images/teaser.png"
-            alt="(a) An MCQ-trained VLM answers (A) under both option orders and fails on the full vocabulary; (b) the full-vocabulary training pipeline: FV-SFT, FV-GRPO and Rank-DDx." />
+            alt="(a) An MCQ-trained VLM answers (A) under both option orders and fails on the full vocabulary. (b) The full-vocabulary training pipeline with FV-SFT, FV-GRPO and Rank-DDx." />
         </div>
         <p class="fig-caption">
-          <b>Overview.</b> (a)&nbsp;MCQ-SFT on one test slice (gold: <em>Meniscus Tear</em>) under three formats of the
-          same question; percentages are accuracies over the full test set. The model answers (A) in both option orders,
-          keeps 95.5% accuracy when the image is replaced by a black square, and fails when it must name the finding
-          from the full vocabulary. (b)&nbsp;Our training pipeline with the output of each model for the same slice:
-          full-vocabulary SFT (FV-SFT), FV-GRPO initialized from it, and Rank-DDx, which emits a ranked top-3
-          differential. The image-independent constant uses the most frequent training entities.
+          <b>Overview.</b> (a)&nbsp;MCQ-SFT on one knee test slice under three answer formats, with accuracies over the
+          full test set. The model answers (A) in both option orders, although shuffling moves the correct answer to (D),
+          and fails when it must name the finding from the full vocabulary. Since (A) is the correct option for 88.7% of
+          the test questions, answering (A) regardless of the image already scores 88.7%, and MCQ-SFT keeps 95.5% when
+          the MRI is replaced by a black square. (b)&nbsp;Full-vocabulary training, with each model's output for the same
+          slice. GRPO corrects the answer of FV-SFT and raises top-1 accuracy from 30.2% to 40.0%, and Rank-DDx places
+          the correct finding first in its top-3 differential. The image-independent canonical output, which always
+          gives the most frequent training labels, reaches 25.0% top-1 and 50.0% top-3. The slice is shown with a
+          [0,&nbsp;0.5&nbsp;max] intensity window for display.
         </p>
         <div class="content has-text-justified">
           <p>
@@ -126,7 +129,7 @@
             further extend the framework with Rank-DDx, which generates a ranked top-3 differential using rank-wise
             credit assignment and substantially improves top-3 recall while preserving top-1 accuracy. Our results
             highlight the importance of moving beyond MCQ-based training toward more generalizable and clinically
-            meaningful pathology recognition with medical VLMs.
+            meaningful pathology recognition with medical VLMs. Code will be released.
           </p>
         </div>
       </div>
@@ -156,14 +159,14 @@
           </p>
           <p>
             <b>Stage 2: Full-vocabulary GRPO (FV-GRPO).</b> Initialized from Stage&nbsp;1, the policy is trained with
-            GRPO and a sequence-level importance ratio. The reward combines a format term with a diagnostic term: exact
-            match for single findings and Jaccard set alignment, plus an exact-match bonus, for multi-pathology cases.
-            Answer resolution is deterministic: only the JSON <code>answer</code> field is read and mapped onto the
-            dictionary.
+            GRPO and a sequence-level importance ratio. The reward combines a format term with a diagnostic term based on
+            exact match for single findings and on Jaccard set alignment, plus an exact-match bonus, for multi-pathology
+            cases. Answer resolution is deterministic, since only the JSON <code>answer</code> field is read and mapped
+            onto the dictionary.
           </p>
           <p>
-            <b>Ranked differentials: Rank-DDx and Rank-Swap.</b> A clinician usually commits to a short differential
-            rather than a single label. Rank-DDx outputs a ranked list of three entities; following Rank-GRPO, each list
+            <b>Ranked differentials (Rank-DDx and Rank-Swap).</b> A clinician usually commits to a short differential
+            rather than a single label. Rank-DDx outputs a ranked list of three entities. Following Rank-GRPO, each list
             line is rewarded separately and its advantage is normalized against the same line of the other rollouts, so
             a correct entry at rank&nbsp;2 is reinforced even when rank&nbsp;1 is wrong. Rank-Swap adds a short
             reasoning paragraph and repairs rollout groups whose rank-1 column carries no signal by moving a near-miss
@@ -187,10 +190,10 @@
             We use the slice-level classification questions of the SGMRI-VQA benchmark on fastMRI knee and brain studies
             with fastMRI+ annotations, with volume-disjoint train and test splits. <b>MCQ (Orig.)</b> and <b>MCQ
               (Shuf.)</b> measure accuracy on the 1,434 single-answer MCQs in their original option order and under a
-            fixed random permutation; <b>FV top-1</b> counts a query as correct only if the predicted set equals the
-            gold set; <b>Top-3 recall</b> counts a query as correct if any gold entity appears among the first three
-            ranked entities. Every metric is reported next to an image-independent constant derived from the training
-            split.
+            fixed random permutation. <b>FV top-1</b> counts a query as correct only if the predicted set equals the
+            gold set, and <b>Top-3 recall</b> counts a query as correct if any gold entity appears among the first three
+            ranked entities. Every metric is reported next to an image-independent canonical output derived from the
+            training split.
           </p>
         </div>
         <div class="table-scroll">
@@ -208,7 +211,7 @@
             </thead>
             <tbody>
               <tr class="row-ref">
-                <td class="has-text-left">Constant (training prior)</td>
+                <td class="has-text-left">Image-indep. output (training prior)</td>
                 <td>&ndash;</td>
                 <td>88.70</td>
                 <td>24.27</td>
@@ -328,14 +331,16 @@
           </table>
         </div>
         <p class="fig-caption">
-          Accuracy in %; all trained models use Qwen3-VL 8B. MCQ columns use the 1,434 single-answer MCQ questions; FV
-          top-1 and top-3 use the 1,482 full-vocabulary queries. &Delta; = Shuf. &minus; Orig. Constant (gray): the most
-          frequent training answer letter (MCQ), the most frequent training entity per anatomy (FV top-1), or the three
-          most frequent training entities per anatomy (top-3). The MCQ-SFT baseline reaches 96.30% on the original order
-          but loses 39.47 points under shuffling and reaches only 6.68% on the full vocabulary, below the constant.
-          FV-SFT followed by GRPO raises FV top-1 to <b>40.01%</b>, and Rank-DDx raises top-3 recall to <b>64.91%</b>.
-          <sup>&sect;</sup>Robust to shuffling only in appearance: with a black image instead of the MRI, this model
-          still reaches 84.38% on the original order.
+          <b>Diagnostic performance on fastMRI+</b> (accuracy in %, all trained models use Qwen3-VL 8B). MCQ columns
+          use the 1,434 single-answer MCQ questions, whereas FV top-1 and top-3 use the 1,482 full-vocabulary queries.
+          &Delta; = Shuf. &minus; Orig. RL: MCQ = GRPO on the MCQ format (initialized from MCQ-SFT), FV = single-answer
+          full-vocabulary GRPO, Rank = ranked-list GRPO (both initialized from FV-SFT). The image-independent canonical
+          output is the most frequent training answer letter (MCQ), the most frequent training entity per anatomy (FV
+          top-1), or the three most frequent training entities per anatomy (top-3). Every model is evaluated on every
+          task, including tasks it was not trained for. Top-3 recall uses each ranking model's own prompt and a common
+          protocol for all other models. <sup>&sect;</sup>Robust to shuffling only in appearance. With a black image
+          instead of the MRI, this model still reaches 84.38% on the original order (76.85% when also shuffled), so it
+          answers from cues other than the image.
         </p>
       </div>
     </div>
@@ -351,12 +356,12 @@
         </div>
         <div class="content has-text-justified">
           <p>
-            The collapse of MCQ-trained models is not specific to one anatomy: the permutation drop of MCQ-SFT is 30.53
-            points on knee and 49.27 points on brain. The gains of full-vocabulary training are uneven: on knee, FV-GRPO
-            (<i>G</i>=8) reaches 45.49% against 34.19% for the constant <em>Meniscus Tear</em> answer; on brain it
-            reaches 34.51% against 15.83% for the constant <em>Craniotomy</em> answer. On knee, the constant list of the
-            three most frequent labels reaches 56.26% top-3 recall, more than any model not trained to rank, whereas
-            Rank-DDx reaches 69.58%.
+            The collapse of MCQ-trained models is not specific to one anatomy, as the permutation drop of MCQ-SFT is
+            30.53 points on knee and 49.27 points on brain. The gains of full-vocabulary training are uneven. On knee,
+            FV-GRPO (<i>G</i>=8) reaches 45.49% against 34.19% for the image-independent canonical output
+            (<em>Meniscus Tear</em>), and on brain it reaches 34.51% against 15.83% (<em>Craniotomy</em>). On knee, the
+            list of the three most frequent labels reaches 56.26% top-3 recall, more than any model not trained to rank,
+            whereas Rank-DDx reaches 69.58%.
           </p>
         </div>
         <div class="table-scroll">
@@ -380,7 +385,7 @@
             </thead>
             <tbody>
               <tr class="row-ref">
-                <td class="has-text-left">Constant (training prior)</td>
+                <td class="has-text-left">Image-indep. output</td>
                 <td>86.13</td>
                 <td>25.87</td>
                 <td>34.19</td>
@@ -524,8 +529,9 @@
           </table>
         </div>
         <p class="fig-caption">
-          Per-anatomy accuracy in %. MCQ: 750 knee and 684 brain single-answer questions; FV top-1 and top-3: 743 knee
-          and 739 brain scored queries. (O)/(S): original/shuffled option order. Constant as in the main table.
+          <b>Per-anatomy results</b> (accuracy in %). MCQ uses 750 knee and 684 brain single-answer questions, whereas FV top-1 and top-3
+          use 743 knee and 739 brain scored queries. (O) and (S) denote the original and shuffled option order. The
+          image-independent canonical output is defined as in the main table.
         </p>
       </div>
     </div>
@@ -541,25 +547,25 @@
         </div>
         <div class="content has-text-justified">
           <p>
-            The benchmark's answer key is heavily skewed: (A) is the correct option for 88.7% of the single-answer test
-            questions, so a constant answer of (A) reaches 88.70%. With the image replaced by a black square, MCQ-SFT
+            The benchmark's answer key is heavily skewed, as (A) is the correct option for 88.7% of the single-answer test
+            questions, so always answering (A) reaches 88.70%. With the image replaced by a black square, MCQ-SFT
             still reaches 95.54% and MCQ-GRPO 92.26%. Permuting the options during training appears to fix the problem,
             but the shuffled MCQ-GRPO model still reaches 84.38% with a black image. In contrast, the zero-shot Base
-            model falls from 43.58% to 7.32%, and every full-vocabulary model falls below the constant answer
-            (5.2&ndash;19.8%) with a black image: unlike the MCQ models, they depend on the image.
+            model falls from 43.58% to 7.32%, and with a black image every full-vocabulary model falls below the
+            image-independent canonical output (5.2&ndash;19.8%). Unlike the MCQ models, they depend on the image.
           </p>
         </div>
         <div class="columns is-centered">
           <div class="column is-6">
             <img class="figure-image" src="static/images/blank_control.png"
-              alt="Accuracy with the real image and with a black image for each model; MCQ models keep near-constant accuracy without the image, full-vocabulary models drop below the constant answer." />
+              alt="Accuracy with the real image and with a black image for each model. MCQ models keep almost all of their accuracy without the image, whereas full-vocabulary models drop below the image-independent canonical output." />
           </div>
         </div>
         <p class="fig-caption">
           <b>Black-image control.</b> Accuracy with the real image (filled) and with a black image (ring). Each model is
-          scored on the task it was trained for: the Base and MCQ models on single-answer MCQs in the original order,
-          full-vocabulary models on top-1. Dashed lines: constant answer (always (A), 88.70%; most frequent entity per
-          anatomy, 25.03%).
+          scored on the task it was trained for, with the Base and MCQ models on single-answer MCQs in the original order
+          and the full-vocabulary models on top-1. Dashed lines show the image-independent canonical output (always (A)
+          at 88.70%, and the most frequent entity per anatomy at 25.03%).
         </p>
       </div>
     </div>
@@ -576,12 +582,12 @@
         <div class="content has-text-justified">
           <p>
             When all rollouts of a group receive the same reward, every advantage vanishes and the group contributes no
-            policy gradient. In the four-option setting this happens from the start of training: with <i>G</i>=4, 93% of
-            the MCQ-GRPO groups in the first 250 steps have zero reward variance. Expanding the decision space to the
+            policy gradient. In the four-option setting this happens from the start of training, and with <i>G</i>=4, 93%
+            of the MCQ-GRPO groups in the first 250 steps have zero reward variance. Expanding the decision space to the
             full vocabulary lowers this to 55% (<i>G</i>=4) and 34% (<i>G</i>=8), but as the policy converges its
             answers concentrate again and the fraction rises to 80&ndash;82% in the last 250 steps. Every
             full-vocabulary RL variant ends between 38.8% and 40.0% FV top-1, which points to exploration rather than
-            reward design as the bottleneck: entities that the Stage&nbsp;1 model never produces cannot be discovered by
+            reward design as the bottleneck. Entities that the Stage&nbsp;1 model never produces cannot be discovered by
             on-policy RL.
           </p>
         </div>
@@ -593,7 +599,7 @@
         </div>
         <p class="fig-caption">
           <b>Training dynamics.</b> Fraction of rollout groups with zero reward variance over training (moving average
-          over 8% of each run). Color: method; line style: group size. For the ranking runs, a group counts only if all
+          over 8% of each run). Color denotes the method and line style the rollout group size. For the ranking runs, a group counts only if all
           three rank columns have zero variance. Rank-Swap stays low because it rewrites groups whose rank-1 column has
           no variance.
         </p>

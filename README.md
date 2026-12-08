@@ -18,7 +18,7 @@ The code and models will be released here. Stay tuned!
 
 Medical vision-language models (VLMs) for pathology recognition are commonly trained and evaluated with multiple-choice questions (MCQs). On a fastMRI+ derived knee and brain MRI benchmark, an MCQ-trained VLM reaches 96% accuracy in the standard MCQ setting, but drops to 57% when the answer choices are shuffled and falls below 7% when it must name the pathology from the full curated vocabulary.
 
-We propose a two-stage training framework over the full pathology vocabulary: parameter-efficient supervised fine-tuning followed by Group Relative Policy Optimization (GRPO). It raises full-vocabulary accuracy from 30.23% to 40.01% and strongly reduces sensitivity to answer-option order. Rank-DDx extends the framework to a ranked top-3 differential with rank-wise credit assignment and raises top-3 recall to 64.91%, well above an image-independent constant list, while keeping top-1 accuracy close to that of the single-answer policy.
+We propose a two-stage training framework over the full pathology vocabulary, with parameter-efficient supervised fine-tuning followed by Group Relative Policy Optimization (GRPO). It raises full-vocabulary accuracy from 30.23% to 40.01% and strongly reduces sensitivity to answer-option order. Rank-DDx extends the framework to a ranked top-3 differential with rank-wise credit assignment and raises top-3 recall to 64.91%, well above the image-independent canonical output list, while keeping top-1 accuracy close to that of the single-answer policy.
 
 <p align="center">
   <img src="./docs/static/images/teaser.png" alt="Overview: MCQ accuracy hides a shortcut, and the full-vocabulary training pipeline" width="100%"/>
